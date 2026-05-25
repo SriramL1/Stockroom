@@ -1,0 +1,85 @@
+@page "{id:int}"
+@model InventoryApp.Pages.Products.EditModel
+@{
+    ViewData["Title"] = "Edit Product";
+}
+
+<div class="page-header">
+    <div class="header-text">
+        <h1>Edit Product</h1>
+        <p>Update details for <strong>@Model.Product.Name</strong></p>
+    </div>
+    <a asp-page="Index" class="btn btn-ghost">← Back to Inventory</a>
+</div>
+
+<div class="form-card">
+    <form method="post">
+        <input type="hidden" asp-for="Product.Id" />
+        <input type="hidden" asp-for="Product.CreatedAt" />
+
+        <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+        <div class="form-grid">
+            <div class="form-group col-span-2">
+                <label asp-for="Product.Name" class="form-label">Product Name *</label>
+                <input asp-for="Product.Name" class="form-input" />
+                <span asp-validation-for="Product.Name" class="field-error"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Product.SKU" class="form-label">SKU *</label>
+                <input asp-for="Product.SKU" class="form-input" />
+                <span asp-validation-for="Product.SKU" class="field-error"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Product.Category" class="form-label">Category *</label>
+                <input asp-for="Product.Category" class="form-input" list="categories" />
+                <datalist id="categories">
+                    <option value="Electronics" />
+                    <option value="Furniture" />
+                    <option value="Stationery" />
+                    <option value="Clothing" />
+                    <option value="Food & Beverage" />
+                </datalist>
+                <span asp-validation-for="Product.Category" class="field-error"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Product.Price" class="form-label">Price *</label>
+                <div class="input-with-prefix">
+                    <span class="input-prefix">$</span>
+                    <input asp-for="Product.Price" class="form-input" type="number" step="0.01" min="0" />
+                </div>
+                <span asp-validation-for="Product.Price" class="field-error"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Product.Quantity" class="form-label">Quantity *</label>
+                <input asp-for="Product.Quantity" class="form-input" type="number" min="0" />
+                <span asp-validation-for="Product.Quantity" class="field-error"></span>
+            </div>
+
+            <div class="form-group col-span-2">
+                <label asp-for="Product.Supplier" class="form-label">Supplier</label>
+                <input asp-for="Product.Supplier" class="form-input" />
+                <span asp-validation-for="Product.Supplier" class="field-error"></span>
+            </div>
+
+            <div class="form-group col-span-2">
+                <label asp-for="Product.Description" class="form-label">Description</label>
+                <textarea asp-for="Product.Description" class="form-input form-textarea" rows="3"></textarea>
+                <span asp-validation-for="Product.Description" class="field-error"></span>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <a asp-page="Details" asp-route-id="@Model.Product.Id" class="btn btn-ghost">Cancel</a>
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

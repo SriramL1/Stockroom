@@ -1,0 +1,88 @@
+@page "{id:int}"
+@model InventoryApp.Pages.Products.DetailsModel
+@{
+    ViewData["Title"] = Model.Product.Name;
+}
+
+<div class="page-header">
+    <div class="header-text">
+        <h1>@Model.Product.Name</h1>
+        <p>SKU: @Model.Product.SKU</p>
+    </div>
+    <div class="header-actions">
+        <a asp-page="Edit" asp-route-id="@Model.Product.Id" class="btn btn-secondary">Edit</a>
+        <a asp-page="Index" class="btn btn-ghost">← Back</a>
+    </div>
+</div>
+
+<div class="details-grid">
+    <div class="detail-card">
+        <h2>Product Info</h2>
+        <dl class="detail-list">
+            <div class="detail-row">
+                <dt>Name</dt>
+                <dd>@Model.Product.Name</dd>
+            </div>
+            <div class="detail-row">
+                <dt>SKU</dt>
+                <dd><span class="sku-badge">@Model.Product.SKU</span></dd>
+            </div>
+            <div class="detail-row">
+                <dt>Category</dt>
+                <dd>@Model.Product.Category</dd>
+            </div>
+            <div class="detail-row">
+                <dt>Description</dt>
+                <dd>@(string.IsNullOrEmpty(Model.Product.Description) ? "—" : Model.Product.Description)</dd>
+            </div>
+            <div class="detail-row">
+                <dt>Supplier</dt>
+                <dd>@(Model.Product.Supplier ?? "—")</dd>
+            </div>
+        </dl>
+    </div>
+
+    <div class="detail-card">
+        <h2>Stock & Pricing</h2>
+        <dl class="detail-list">
+            <div class="detail-row">
+                <dt>Unit Price</dt>
+                <dd class="price">@Model.Product.Price.ToString("C")</dd>
+            </div>
+            <div class="detail-row">
+                <dt>Quantity</dt>
+                <dd>@Model.Product.Quantity units</dd>
+            </div>
+            <div class="detail-row">
+                <dt>Total Value</dt>
+                <dd class="price">@((Model.Product.Price * Model.Product.Quantity).ToString("C"))</dd>
+            </div>
+            <div class="detail-row">
+                <dt>Status</dt>
+                <dd>
+                    <span class="status-badge status-@(Model.Product.StockStatus.ToLower().Replace(" ", "-"))">
+                        @Model.Product.StockStatus
+                    </span>
+                </dd>
+            </div>
+        </dl>
+    </div>
+
+    <div class="detail-card">
+        <h2>Timestamps</h2>
+        <dl class="detail-list">
+            <div class="detail-row">
+                <dt>Created</dt>
+                <dd>@Model.Product.CreatedAt.ToString("MMM d, yyyy h:mm tt") UTC</dd>
+            </div>
+            <div class="detail-row">
+                <dt>Last Updated</dt>
+                <dd>@Model.Product.UpdatedAt.ToString("MMM d, yyyy h:mm tt") UTC</dd>
+            </div>
+        </dl>
+    </div>
+</div>
+
+<div class="form-actions" style="margin-top:2rem;">
+    <a asp-page="Delete" asp-route-id="@Model.Product.Id" class="btn btn-danger">Delete Product</a>
+</div>

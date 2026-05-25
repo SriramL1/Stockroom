@@ -1,0 +1,134 @@
+@page
+@model InventoryApp.Pages.Products.IndexModel
+@{
+    ViewData["Title"] = "Inventory";
+}
+
+<div class="page-header">
+    <div class="header-text">
+        <h1>Inventory</h1>
+        <p>Manage your products, stock levels, and suppliers</p>
+    </div>
+    <a asp-page="Create" class="btn btn-primary">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M8 2a.5.5 0 0 1 .5.5v5h5a.5.5 0 0 1 0 1h-5v5a.5.5 0 0 1-1 0v-5h-5a.5.5 0 0 1 0-1h5v-5A.5.5 0 0 1 8 2z"/></svg>
+        Add Product
+    </a>
+</div>
+
+<!-- Stats Cards -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon blue">📦</div>
+        <div class="stat-info">
+            <span class="stat-value">@Model.TotalProducts</span>
+            <span class="stat-label">Total Products</span>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon green">💰</div>
+        <div class="stat-info">
+            <span class="stat-value">@Model.TotalInventoryValue.ToString("C")</span>
+            <span class="stat-label">Inventory Value</span>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon yellow">⚠️</div>
+        <div class="stat-info">
+            <span class="stat-value">@Model.LowStockCount</span>
+            <span class="stat-label">Low Stock Items</span>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon red">🚫</div>
+        <div class="stat-info">
+            <span class="stat-value">@Model.OutOfStockCount</span>
+            <span class="stat-label">Out of Stock</span>
+        </div>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="filter-bar">
+    <form method="get" class="filter-form">
+        <div class="search-box">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.099zm-5.242 1.656a5.5 5.5 0 1 1 0-11 5.5 5.5 0 0 1 0 11z"/></svg>
+            <input type="text" name="SearchTerm" value="@Model.SearchTerm" placeholder="Search by name, SKU, or supplier…" class="form-input" />
+        </div>
+
+        <select name="CategoryFilter" class="form-select">
+            <option value="">All Categories</option>
+            @foreach (var cat in Model.Categories)
+            {
+                <option value="@cat" selected="@(Model.CategoryFilter == cat)">@cat</option>
+            }
+        </select>
+
+        <select name="StockFilter" class="form-select">
+            <option value="">All Stock</option>
+            <option value="in" selected="@(Model.StockFilter == "in")">In Stock</option>
+            <option value="low" selected="@(Model.StockFilter == "low")">Low Stock</option>
+            <option value="out" selected="@(Model.StockFilter == "out")">Out of Stock</option>
+        </select>
+
+        <button type="submit" class="btn btn-secondary">Filter</button>
+        <a asp-page="Index" class="btn btn-ghost">Clear</a>
+    </form>
+</div>
+
+<!-- Products Table -->
+<div class="table-card">
+    @if (!Model.Products.Any())
+    {
+        <div class="empty-state">
+            <span class="empty-icon">📭</span>
+            <p>No products found. <a asp-page="Create">Add your first product</a>.</p>
+        </div>
+    }
+    else
+    {
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>SKU</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Quantity</th>
+                    <th>Status</th>
+                    <th>Supplier</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var product in Model.Products)
+                {
+                    <tr>
+                        <td>
+                            <div class="product-name">@product.Name</div>
+                            @if (!string.IsNullOrEmpty(product.Description))
+                            {
+                                <div class="product-desc">@(product.Description.Length > 50 ? product.Description[..50] + "…" : product.Description)</div>
+                            }
+                        </td>
+                        <td><span class="sku-badge">@product.SKU</span></td>
+                        <td>@product.Category</td>
+                        <td class="price">@product.Price.ToString("C")</td>
+                        <td class="qty">@product.Quantity</td>
+                        <td>
+                            <span class="status-badge status-@(product.StockStatus.ToLower().Replace(" ", "-"))">
+                                @product.StockStatus
+                            </span>
+                        </td>
+                        <td>@(product.Supplier ?? "—")</td>
+                        <td class="actions-cell">
+                            <a asp-page="Details" asp-route-id="@product.Id" class="action-btn" title="View">👁</a>
+                            <a asp-page="Edit" asp-route-id="@product.Id" class="action-btn" title="Edit">✏️</a>
+                            <a asp-page="Delete" asp-route-id="@product.Id" class="action-btn action-delete" title="Delete">🗑</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <div class="table-footer">Showing @Model.Products.Count result(s)</div>
+    }
+</div>
